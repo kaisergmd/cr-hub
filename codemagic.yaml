@@ -1,0 +1,31 @@
+workflows:
+  build-unsigned-ipa:
+    name: Build Unsigned IPA
+    instance_type: mac_mini_m2
+    scripts:
+      - name: Install XcodeGen & generate project
+        script: |
+          cd ios
+          brew install xcodegen
+          xcodegen generate
+      - name: Build unsigned .app
+        script: |
+          cd ios
+          xcodebuild archive \
+            -project CRHub.xcodeproj \
+            -scheme CRHub \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/CRHub.xcarchive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Package IPA
+        script: |
+          cd ios
+          mkdir -p dist/Payload
+          cp -R build/CRHub.xcarchive/Products/Applications/CRHub.app dist/Payload/
+          (cd dist && zip -qr ../CRHub.ipa Payload)
+    artifacts:
+      - ios/CRHub.ipa
