@@ -1,0 +1,535 @@
+{
+ "version": 2,
+ "cards": {
+  "Hog Rider": {
+   "id": 26000021,
+   "elixir": 4,
+   "type": "Troop",
+   "roles": [
+    "WinCon"
+   ],
+   "hitsAir": false
+  },
+  "Musketeer": {
+   "id": 26000014,
+   "elixir": 4,
+   "type": "Troop",
+   "roles": [],
+   "hitsAir": true
+  },
+  "Ice Golem": {
+   "id": 26000038,
+   "elixir": 2,
+   "type": "Troop",
+   "roles": [],
+   "hitsAir": false
+  },
+  "Ice Spirit": {
+   "id": 26000030,
+   "elixir": 1,
+   "type": "Troop",
+   "roles": [],
+   "hitsAir": true
+  },
+  "Skeletons": {
+   "id": 26000010,
+   "elixir": 1,
+   "type": "Troop",
+   "roles": [],
+   "hitsAir": false
+  },
+  "Cannon": {
+   "id": 27000000,
+   "elixir": 3,
+   "type": "Building",
+   "roles": [
+    "Building"
+   ],
+   "hitsAir": false
+  },
+  "Fireball": {
+   "id": 28000000,
+   "elixir": 4,
+   "type": "Spell",
+   "roles": [],
+   "hitsAir": false
+  },
+  "The Log": {
+   "id": 28000011,
+   "elixir": 2,
+   "type": "Spell",
+   "roles": [
+    "Small Spell"
+   ],
+   "hitsAir": false
+  },
+  "Royal Giant": {
+   "id": 26000024,
+   "elixir": 6,
+   "type": "Troop",
+   "roles": [
+    "WinCon"
+   ],
+   "hitsAir": false
+  },
+  "Fisherman": {
+   "id": 26000061,
+   "elixir": 3,
+   "type": "Troop",
+   "roles": [],
+   "hitsAir": false
+  },
+  "Hunter": {
+   "id": 26000044,
+   "elixir": 4,
+   "type": "Troop",
+   "roles": [
+    "Tank Killer"
+   ],
+   "hitsAir": true
+  },
+  "Royal Ghost": {
+   "id": 26000050,
+   "elixir": 3,
+   "type": "Troop",
+   "roles": [],
+   "hitsAir": false
+  },
+  "Goblin Barrel": {
+   "id": 28000004,
+   "elixir": 3,
+   "type": "Spell",
+   "roles": [
+    "WinCon"
+   ],
+   "hitsAir": false
+  },
+  "Princess": {
+   "id": 26000026,
+   "elixir": 3,
+   "type": "Troop",
+   "roles": [],
+   "hitsAir": true
+  },
+  "Knight": {
+   "id": 26000000,
+   "elixir": 3,
+   "type": "Troop",
+   "roles": [],
+   "hitsAir": false
+  },
+  "Goblin Gang": {
+   "id": 26000041,
+   "elixir": 3,
+   "type": "Troop",
+   "roles": [],
+   "hitsAir": true
+  },
+  "Inferno Tower": {
+   "id": 27000003,
+   "elixir": 5,
+   "type": "Building",
+   "roles": [
+    "Building",
+    "Tank Killer"
+   ],
+   "hitsAir": true
+  },
+  "Rocket": {
+   "id": 28000003,
+   "elixir": 6,
+   "type": "Spell",
+   "roles": [],
+   "hitsAir": false
+  },
+  "P.E.K.K.A": {
+   "id": 26000004,
+   "elixir": 7,
+   "type": "Troop",
+   "roles": [
+    "Tank Killer"
+   ],
+   "hitsAir": false
+  },
+  "Battle Ram": {
+   "id": 26000036,
+   "elixir": 4,
+   "type": "Troop",
+   "roles": [
+    "WinCon"
+   ],
+   "hitsAir": false
+  },
+  "Bandit": {
+   "id": 26000046,
+   "elixir": 3,
+   "type": "Troop",
+   "roles": [],
+   "hitsAir": false
+  },
+  "Electro Wizard": {
+   "id": 26000042,
+   "elixir": 4,
+   "type": "Troop",
+   "roles": [
+    "Reset"
+   ],
+   "hitsAir": true
+  },
+  "Magic Archer": {
+   "id": 26000062,
+   "elixir": 4,
+   "type": "Troop",
+   "roles": [],
+   "hitsAir": true
+  },
+  "Zap": {
+   "id": 28000008,
+   "elixir": 2,
+   "type": "Spell",
+   "roles": [
+    "Reset",
+    "Small Spell"
+   ],
+   "hitsAir": false
+  },
+  "Poison": {
+   "id": 28000009,
+   "elixir": 4,
+   "type": "Spell",
+   "roles": [],
+   "hitsAir": false
+  },
+  "Lava Hound": {
+   "id": 26000029,
+   "elixir": 7,
+   "type": "Troop",
+   "roles": [
+    "WinCon"
+   ],
+   "hitsAir": false
+  },
+  "Balloon": {
+   "id": 26000006,
+   "elixir": 5,
+   "type": "Troop",
+   "roles": [
+    "WinCon"
+   ],
+   "hitsAir": false
+  },
+  "Mega Minion": {
+   "id": 26000039,
+   "elixir": 3,
+   "type": "Troop",
+   "roles": [],
+   "hitsAir": true
+  },
+  "Tombstone": {
+   "id": 27000009,
+   "elixir": 3,
+   "type": "Building",
+   "roles": [
+    "Building"
+   ],
+   "hitsAir": false
+  },
+  "Skeleton Dragons": {
+   "id": 26000080,
+   "elixir": 4,
+   "type": "Troop",
+   "roles": [],
+   "hitsAir": true
+  },
+  "Bats": {
+   "id": 26000049,
+   "elixir": 2,
+   "type": "Troop",
+   "roles": [],
+   "hitsAir": true
+  },
+  "Graveyard": {
+   "id": 28000010,
+   "elixir": 5,
+   "type": "Spell",
+   "roles": [
+    "WinCon"
+   ],
+   "hitsAir": false
+  },
+  "Baby Dragon": {
+   "id": 26000015,
+   "elixir": 4,
+   "type": "Troop",
+   "roles": [],
+   "hitsAir": true
+  },
+  "Tornado": {
+   "id": 28000012,
+   "elixir": 3,
+   "type": "Spell",
+   "roles": [],
+   "hitsAir": false
+  },
+  "Barbarian Barrel": {
+   "id": 28000015,
+   "elixir": 2,
+   "type": "Spell",
+   "roles": [
+    "Small Spell"
+   ],
+   "hitsAir": false
+  },
+  "Ice Wizard": {
+   "id": 26000023,
+   "elixir": 3,
+   "type": "Troop",
+   "roles": [],
+   "hitsAir": true
+  },
+  "X-Bow": {
+   "id": 27000008,
+   "elixir": 6,
+   "type": "Building",
+   "roles": [
+    "WinCon",
+    "Building"
+   ],
+   "hitsAir": false
+  },
+  "Tesla": {
+   "id": 27000006,
+   "elixir": 4,
+   "type": "Building",
+   "roles": [
+    "Building"
+   ],
+   "hitsAir": true
+  },
+  "Archers": {
+   "id": 26000001,
+   "elixir": 3,
+   "type": "Troop",
+   "roles": [],
+   "hitsAir": true
+  }
+ },
+ "decks": [
+  {
+   "id": "hog26",
+   "name": "2.6 Hog Cycle",
+   "mode": [
+    "Classic Challenge",
+    "Grand Challenge",
+    "Ladder"
+   ],
+   "archetype": "Cycle",
+   "avgElixir": 2.6,
+   "cards": [
+    "Hog Rider",
+    "Musketeer",
+    "Ice Golem",
+    "Ice Spirit",
+    "Skeletons",
+    "Cannon",
+    "Fireball",
+    "The Log"
+   ],
+   "evolutions": [
+    "Skeletons",
+    "Cannon"
+   ],
+   "copyDeckUrl": "clashroyale://copyDeck?deck=26000021;26000014;26000038;26000030;26000010;27000000;28000000;28000011",
+   "notes": "Don't leak. Out-cycle their Hog counter and save Cannon for the win con.",
+   "season": "2026-12",
+   "matchups": "Don't leak. Out-cycle their Hog counter and save Cannon for the win con.",
+   "placement": ""
+  },
+  {
+   "id": "rgfish",
+   "name": "RG Fisherman",
+   "mode": [
+    "Ladder",
+    "Ranked"
+   ],
+   "archetype": "Control",
+   "avgElixir": 3.0,
+   "cards": [
+    "Royal Giant",
+    "Fisherman",
+    "Hunter",
+    "Royal Ghost",
+    "Skeletons",
+    "Ice Spirit",
+    "Fireball",
+    "The Log"
+   ],
+   "evolutions": [
+    "Royal Giant",
+    "Skeletons"
+   ],
+   "copyDeckUrl": "clashroyale://copyDeck?deck=26000024;26000061;26000044;26000050;26000010;26000030;28000000;28000011",
+   "notes": "Fisherman drags tanks to your tower. Don't open RG into Inferno.",
+   "season": "2026-12",
+   "matchups": "Fisherman drags tanks to your tower. Don't open RG into Inferno.",
+   "placement": ""
+  },
+  {
+   "id": "logbait",
+   "name": "Log Bait",
+   "mode": [
+    "Classic Challenge",
+    "Ladder"
+   ],
+   "archetype": "Log Bait",
+   "avgElixir": 3.3,
+   "cards": [
+    "Goblin Barrel",
+    "Princess",
+    "Knight",
+    "Goblin Gang",
+    "Inferno Tower",
+    "Ice Spirit",
+    "Rocket",
+    "The Log"
+   ],
+   "evolutions": [
+    "Goblin Barrel",
+    "Knight"
+   ],
+   "copyDeckUrl": "clashroyale://copyDeck?deck=28000004;26000026;26000000;26000041;27000003;26000030;28000003;28000011",
+   "notes": "Make them waste Log, then Barrel. Rocket cycle if it's close.",
+   "season": "2026-12",
+   "matchups": "Make them waste Log, then Barrel. Rocket cycle if it's close.",
+   "placement": ""
+  },
+  {
+   "id": "pekkabs",
+   "name": "PEKKA Bridge Spam",
+   "mode": [
+    "Ladder",
+    "Ranked",
+    "Grand Challenge"
+   ],
+   "archetype": "Bridge Spam",
+   "avgElixir": 3.9,
+   "cards": [
+    "P.E.K.K.A",
+    "Battle Ram",
+    "Bandit",
+    "Royal Ghost",
+    "Electro Wizard",
+    "Magic Archer",
+    "Zap",
+    "Poison"
+   ],
+   "evolutions": [
+    "Battle Ram",
+    "Zap"
+   ],
+   "copyDeckUrl": "clashroyale://copyDeck?deck=26000004;26000036;26000046;26000050;26000042;26000062;28000008;28000009",
+   "notes": "PEKKA is for defense. Punish the other lane when they drop a tank.",
+   "season": "2026-12",
+   "matchups": "PEKKA is for defense. Punish the other lane when they drop a tank.",
+   "placement": ""
+  },
+  {
+   "id": "lavaloon",
+   "name": "LavaLoon",
+   "mode": [
+    "Ladder",
+    "Classic Challenge"
+   ],
+   "archetype": "Beatdown",
+   "avgElixir": 3.8,
+   "cards": [
+    "Lava Hound",
+    "Balloon",
+    "Mega Minion",
+    "Skeleton Dragons",
+    "Bats",
+    "Tombstone",
+    "Fireball",
+    "Zap"
+   ],
+   "evolutions": [
+    "Bats",
+    "Zap"
+   ],
+   "copyDeckUrl": "clashroyale://copyDeck?deck=26000029;26000006;26000039;26000080;26000049;27000009;28000000;28000008",
+   "notes": "Hound in the back at 2x. Don't force it in single elixir.",
+   "season": "2026-12",
+   "matchups": "Hound in the back at 2x. Don't force it in single elixir.",
+   "placement": ""
+  },
+  {
+   "id": "gypoison",
+   "name": "Graveyard Poison",
+   "mode": [
+    "Classic Challenge",
+    "Grand Challenge"
+   ],
+   "archetype": "Control",
+   "avgElixir": 3.4,
+   "cards": [
+    "Graveyard",
+    "Poison",
+    "Knight",
+    "Baby Dragon",
+    "Ice Wizard",
+    "Tornado",
+    "Tombstone",
+    "Barbarian Barrel"
+   ],
+   "evolutions": [
+    "Knight",
+    "Baby Dragon"
+   ],
+   "copyDeckUrl": "clashroyale://copyDeck?deck=28000010;28000009;26000000;26000015;26000023;28000012;27000009;28000015",
+   "notes": "Defend, counter-push, then GY + Poison. Never naked GY into swarm.",
+   "season": "2026-12",
+   "matchups": "Defend, counter-push, then GY + Poison. Never naked GY into swarm.",
+   "placement": ""
+  },
+  {
+   "id": "xbow30",
+   "name": "X-Bow 3.0",
+   "mode": [
+    "Classic Challenge",
+    "Grand Challenge"
+   ],
+   "archetype": "Siege",
+   "avgElixir": 3.0,
+   "cards": [
+    "X-Bow",
+    "Tesla",
+    "Archers",
+    "Knight",
+    "Skeletons",
+    "Ice Spirit",
+    "Fireball",
+    "The Log"
+   ],
+   "evolutions": [
+    "Tesla",
+    "Knight"
+   ],
+   "copyDeckUrl": "clashroyale://copyDeck?deck=27000008;27000006;26000001;26000000;26000010;26000030;28000000;28000011",
+   "notes": "Bow at the bridge only with elixir up. Versus Golem, play defense.",
+   "season": "2026-12",
+   "matchups": "Bow at the bridge only with elixir up. Versus Golem, play defense.",
+   "placement": ""
+  }
+ ],
+ "news": [
+  {
+   "id": "n1",
+   "title": "App is up",
+   "date": "2026-12-25",
+   "category": "Patch",
+   "body": "Decks and news update from the admin page. No reinstall needed.",
+   "imageUrl": "",
+   "archived": false
+  }
+ ]
+}

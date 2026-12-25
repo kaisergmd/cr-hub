@@ -1,0 +1,125 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>CR Hub</title><style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:#0f1115;color:#e6e8ec;font:14px/1.4 -apple-system,system-ui,sans-serif;padding:0 max(10px,env(safe-area-inset-right)) calc(70px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+header{position:sticky;top:0;z-index:2;background:#0f1115;border-bottom:1px solid #2a2f3a;padding:calc(8px + env(safe-area-inset-top)) 0 8px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:20px}h2{font-size:16px}small{color:#8b93a1}
+button{font:600 13px -apple-system,system-ui,sans-serif;color:#e6e8ec;background:#171a21;border:1px solid #2a2f3a;border-radius:4px;padding:8px 11px}
+.on{border-color:#e8b931;color:#e8b931}
+.f{display:flex;gap:6px;overflow-x:auto;margin-top:6px}.f button{white-space:nowrap;padding:6px 9px}
+article{background:#171a21;border:1px solid #2a2f3a;border-radius:4px;padding:10px;margin-bottom:10px}
+.el{color:#e8b931;font-weight:700;white-space:nowrap}
+.tag{display:inline-block;border:1px solid #2a2f3a;border-radius:3px;padding:0 5px;margin:4px 4px 0 0;font-size:11px;color:#8b93a1}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}
+.cards div{border:1px solid #2a2f3a;background:#0f1115;border-radius:3px;min-height:54px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:11px;font-weight:600;padding:3px}
+.cards .evo{border-color:#3b82f6}.evo small{color:#3b82f6;font-size:10px}
+.act{display:flex;gap:6px;margin-top:8px}.act button{flex:1}.act .go{background:#e8b931;border-color:#e8b931;color:#14120a}
+summary{list-style:none}p{margin-top:6px}.body{white-space:pre-wrap}img{width:100%;margin-top:8px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;background:#171a21;border-top:1px solid #2a2f3a;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}nav button{flex:1}
+input,select{font:13px -apple-system,system-ui,sans-serif;background:#171a21;color:#e6e8ec;border:1px solid #2a2f3a;border-radius:4px;padding:7px;min-width:0}
+#more{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}#more[hidden]{display:none}#q{grid-column:1/-1;font-size:16px}
+header{max-height:45vh}dialog{margin:auto;width:94%;background:#171a21;color:#e6e8ec;border:1px solid #2a2f3a;border-radius:4px;padding:12px}
+</style></head><body>
+<header><div class="row"><h1>CR Hub</h1><button id="reload">Refresh</button></div><small id="status"></small><div id="filters"></div></header>
+<div id="more"><input id="q" type="search" placeholder="Card, deck or evo" aria-label="Search"><select id="max"></select><select id="role"></select><select id="dir"></select></div>
+<main id="list"></main>
+<dialog id="lab"></dialog>
+<nav><button data-tab="decks" class="on">Decks</button><button data-tab="news">News</button></nav>
+<script src="fallback.js"></script>
+<script>
+// EDIT THIS: your GitHub Pages data.json address
+const DATA_URL='https://YOUR_USERNAME.github.io/YOUR_REPO/data.json';
+const F={mode:['All','Classic Challenge','Grand Challenge','Ladder','Ranked'],arch:['All','Cycle','Beatdown','Log Bait','Control','Siege','Bridge Spam']};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const valid=d=>d&&Array.isArray(d.decks)&&Array.isArray(d.news);
+let data={decks:[],news:[]},tab='decks',pick={mode:'All',arch:'All',cat:'All'};
+try{const c=JSON.parse(localStorage.getItem('crhub2'));if(valid(c))data=c;else if(valid(window.FALLBACK))data=window.FALLBACK}catch{if(valid(window.FALLBACK))data=window.FALLBACK}
+
+const load=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))||v}catch{return v}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const st=load('cr_state',{fav:{},read:{},mark:{}});
+const FOLDERS=['Ladder','War','Challenges'];
+const opts=(list,sel,first)=>(first?`<option value="">${first}</option>`:'')+list.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('');
+const meta=c=>data.cards?.[c];
+function stats(cards){
+  const m=cards.map(meta);if(m.some(x=>!x))return null;
+  const e=m.map(x=>x.elixir).sort((a,b)=>a-b),sum=a=>a.reduce((x,y)=>x+y,0),has=r=>m.some(x=>x.roles.includes(r));
+  const warn=['WinCon','Small Spell','Building','Tank Killer','Reset'].filter(r=>!has(r)).map(r=>'No '+r);
+  if(!m.some(x=>x.hitsAir&&x.type!=='Spell'))warn.push('Nothing but spells hits air');
+  return{avg:(sum(e)/8).toFixed(1),cycle:sum(e.slice(0,4)),warn,url:'clashroyale://copyDeck?deck='+m.map(x=>x.id).join(';')};
+}
+function match(d){
+  const q=$('#q').value.toLowerCase(),max=+$('#max').value,role=$('#role').value,dir=$('#dir').value;
+  return(pick.mode==='All'||d.mode?.includes(pick.mode))&&(pick.arch==='All'||d.archetype===pick.arch)
+    &&(!q||[d.name,...d.cards,...(d.evolutions||[]).map(c=>'evo '+c)].join('|').toLowerCase().includes(q))
+    &&(!max||d.avgElixir<=max)&&(!role||d.cards.some(c=>meta(c)?.roles.includes(role)||meta(c)?.type===role))&&(!dir||st.fav[d.id]===dir);
+}
+const grid=d=>`<div class="cards">${d.cards.map(c=>d.evolutions?.includes(c)?`<div class="evo">${esc(c)}<small>Evo</small></div>`:`<div>${esc(c)}</div>`).join('')}</div>`;
+function render(){
+  const decks=tab==='decks';$('#more').hidden=!decks;
+  const sets=decks?Object.entries(F):[['cat',['All','Balance','Meta','Event','Patch','Saved','Archive']]];
+  $('#filters').innerHTML=sets.map(([k,v])=>`<div class="f">${v.map(t=>`<button data-k="${k}" data-v="${t}" class="${pick[k]===t?'on':''}">${t}</button>`).join('')}</div>`).join('');
+  const news=data.news.filter(n=>pick.cat==='Archive'?n.archived:pick.cat==='Saved'?st.mark[n.id]:!n.archived&&(pick.cat==='All'||n.category===pick.cat)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  $('#list').innerHTML=(decks?data.decks.filter(match).map(d=>`<article>
+    <div class="row"><h2>${esc(d.name)}</h2><span class="el">${(+d.avgElixir||0).toFixed(1)} elixir</span></div>
+    ${[d.archetype,...(d.mode||[]),d.season].filter(Boolean).map(m=>`<span class="tag">${esc(m)}</span>`).join('')}
+    ${grid(d)}<p>${esc(d.notes)}</p>${d.placement?`<p><small>${esc(d.placement)}</small></p>`:''}
+    <div class="act">${link(d)?`<button class="go" data-open="${esc(d.id)}">Open in CR</button>`:''}<button data-copy="${esc(d.id)}">Copy</button><button data-lab="${esc(d.id)}">Lab</button><select data-fav="${esc(d.id)}" aria-label="Folder">${opts(FOLDERS,st.fav[d.id],'Not saved')}</select></div></article>`)
+  :news.map(n=>`<article><details data-read="${esc(n.id)}"><summary><small>${esc(n.category)}, ${esc(n.date)}${st.read[n.id]?', read':''}</small><h2>${esc(n.title)}</h2></summary><p class="body">${esc(n.body)}</p>${/^https:\/\//.test(n.imageUrl)?`<img src="${esc(n.imageUrl)}" alt="">`:''}<button data-mark="${esc(n.id)}">${st.mark[n.id]?'Remove bookmark':'Bookmark'}</button></details></article>`)
+  ).join('')||'<p><small>Nothing under this filter.</small></p>';
+}
+let lab;
+function drawLab(){
+  const all=Object.keys(data.cards||{}).sort(),r=stats(lab.cards),dup=new Set(lab.cards).size<8;
+  $('#lab').innerHTML=`<div class="row"><h2>Deck Lab</h2><button id="close">Close</button></div>
+  <div class="cards">${lab.cards.map((c,i)=>`<select data-slot="${i}" aria-label="Slot ${i+1}">${opts(all.includes(c)?all:[c,...all],c)}</select>`).join('')}</div>
+  ${!r?'<p>A card here has no data.</p>':dup?'<p>Same card twice. Swap one.</p>':`<p>Avg ${r.avg} elixir. 4-card cycle: ${r.cycle}.</p><p>${r.warn.join('. ')||'All roles covered.'}</p>
+  <div class="act"><button class="go" data-go="${r.url}">Open in CR</button><button data-raw="${r.url}">Copy link</button><button data-raw="${esc(JSON.stringify({cards:lab.cards,avgElixir:+r.avg,copyDeckUrl:r.url}))}">Copy JSON</button></div>`}`;
+}
+async function refresh(){
+  $('#status').textContent='Updating…';
+  try{
+    const r=await fetch(DATA_URL+'?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw Error();
+    const d=await r.json();if(!valid(d))throw Error();
+    data=d;save('crhub2',d);save('cr_time',new Date().toLocaleString())
+    $('#status').textContent='Updated '+load('cr_time','');
+  }catch{$('#status').textContent='Offline. Last update: '+load('cr_time','bundled copy')}
+  render();
+}
+const link=d=>/^clashroyale:\/\/copyDeck\?/i.test(d.copyDeckUrl||'')?d.copyDeckUrl:'';
+function copy(d,btn){copyText(link(d)||d.cards.join(', '),btn)}
+function copyText(text,btn){const label=btn.textContent;
+  const t=document.createElement('textarea');t.value=text;
+  ($('#lab').open?$('#lab'):document.body).append(t);t.select();const ok=document.execCommand('copy');t.remove();
+  btn.textContent=ok?'Copied':'Copy failed';setTimeout(()=>btn.textContent=label,1500);
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button');if(!el)return;
+  const s=el.dataset,find=id=>data.decks.find(d=>String(d.id)===id);
+  if(el.id==='reload')refresh();
+  else if(s.tab){tab=s.tab;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===el));render();scrollTo(0,0)}
+  else if(s.k){pick[s.k]=s.v;render()}
+  else if(s.open)location.href=link(find(s.open));
+  else if(s.copy)copy(find(s.copy),el);
+  else if(s.lab){lab={cards:[...find(s.lab).cards]};drawLab();$('#lab').showModal()}
+  else if(el.id==='close')$('#lab').close();
+  else if(s.go)location.href=s.go;
+  else if(s.raw)copyText(s.raw,el);
+  else if(s.mark){st.mark[s.mark]=!st.mark[s.mark];save('cr_state',st);render()}
+});
+document.addEventListener('change',e=>{const s=e.target.dataset;
+  if(s.slot){lab.cards[s.slot]=e.target.value;drawLab()}
+  else if(s.fav){st.fav[s.fav]=e.target.value;save('cr_state',st);render()}
+  else if(e.target.closest('#more'))render();
+});
+document.addEventListener('toggle',e=>{const id=e.target.dataset?.read;if(id&&e.target.open){st.read[id]=true;save('cr_state',st)}},true);
+$('#q').oninput=render;
+$('#max').innerHTML=['2.9','3.4','3.9'].map(v=>`<option value="${v}">Up to ${v}</option>`).join('');$('#max').insertAdjacentHTML('afterbegin','<option value="" selected>Any elixir</option>');
+$('#role').innerHTML=opts(['WinCon','Reset','Building','Small Spell','Tank Killer','Spell'],'','Any card type');
+$('#dir').innerHTML=opts(FOLDERS,'','All decks');
+render();refresh();
+</script></body></html>

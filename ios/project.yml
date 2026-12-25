@@ -1,0 +1,21 @@
+name: CRHub
+targets:
+  CRHub:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    scheme: {}
+    sources:
+      - App.swift
+      - path: ../app
+        type: folder
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: CR Hub
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.crhub
+        TARGETED_DEVICE_FAMILY: "1"

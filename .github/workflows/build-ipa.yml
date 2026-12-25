@@ -1,0 +1,32 @@
+name: Build unsigned IPA
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bundle offline copy of data.json
+        run: '{ printf "window.FALLBACK="; cat data.json; } > app/fallback.js'
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec ios/project.yml
+          test -f ios/CRHub.xcodeproj/project.pbxproj
+          xcodebuild -list -project ios/CRHub.xcodeproj
+      - name: Compile
+        run: |
+          xcodebuild -project ios/CRHub.xcodeproj -scheme CRHub -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
+      - name: Package IPA
+        run: |
+          rm -f CRHub.zip
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/CRHub.app Payload/
+          zip -qry CRHub.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CRHub-ipa-${{ github.sha }}
+          path: CRHub.ipa
+          if-no-files-found: error

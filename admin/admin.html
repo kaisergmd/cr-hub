@@ -1,0 +1,153 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CR Hub Admin</title><style>
+body{max-width:720px;margin:auto;padding:16px;background:#0f1115;color:#e6e8ec;font:14px/1.45 system-ui,sans-serif}
+section,form,details{background:#171a21;border:1px solid #2a2f3a;border-radius:4px;padding:12px;margin:10px 0}
+label{display:block;margin:8px 0}input,select,textarea{box-sizing:border-box;width:100%;padding:7px;font:inherit;background:#0f1115;color:inherit;border:1px solid #2a2f3a;border-radius:3px}
+input[type=checkbox]{width:auto;margin-right:5px}.inline{display:inline-block;margin-right:14px}.card{display:flex;gap:10px;align-items:center;margin:4px 0}.card label{margin:0;white-space:nowrap}
+textarea{min-height:80px}button{padding:7px 12px;margin:2px;background:#171a21;color:inherit;border:1px solid #2a2f3a;border-radius:4px;cursor:pointer}
+.main{background:#e8b931;color:#14120a;font-weight:700}li{display:flex;justify-content:space-between;border-bottom:1px solid #2a2f3a;padding:4px 0}ul{padding:0}
+#status{position:sticky;top:0;background:#171a21;border:1px solid #3b82f6;padding:8px}pre{overflow:auto}
+</style></head><body>
+<h1>CR Hub Admin</h1><div id="status" role="status">Enter your GitHub details.</div>
+<section id="settings">
+<label>GitHub username<input id="owner"></label><label>Repo name<input id="repo"></label>
+<label>Branch<input id="branch" value="main"></label><label>Personal access token<input id="token" type="password"></label>
+<button id="save" class="main">Save and load</button><button id="clear">Clear saved details</button>
+</section>
+<button id="toggle">Settings</button><button id="load">Reload from GitHub</button><button id="publish" class="main" disabled>Publish</button><details><summary>Raw JSON</summary><pre id="json"></pre></details>
+<input id="find" type="search" placeholder="Filter lists" aria-label="Filter lists"><button id="bulk">Delete checked</button>
+<h2>Decks <button data-new="decks">Add deck</button></h2><ul id="decks"></ul>
+<h2>News <button data-new="news">Add news</button></h2><ul id="news"></ul>
+<form id="editor" hidden></form>
+<script>
+const $=s=>document.querySelector(s),KEYS=['owner','repo','branch','token'];
+const MODES=['Classic Challenge','Ladder','Grand Challenge','Ranked','2v2'];
+const F={
+ decks:[['name','Name'],['mode','Modes','modes'],['archetype','Archetype',['Cycle','Beatdown','Log Bait','Control','Siege','Bridge Spam']],['cards','Cards (tick the Evo slots)','cards'],['avgElixir','Avg elixir','number'],['copyDeckUrl','Copy link (clashroyale://copyDeck?deck=...)'],['notes','Notes, 2 lines max','area'],['season','Season (e.g. 2026-12)'],['matchups','Matchups','area'],['placement','Placement / interactions','area']],
+ news:[['title','Headline'],['date','Date','date'],['category','Category',['Balance','Meta','Event','Patch']],['imageUrl','Image URL (optional, https)'],['body','Body','area'],['archived','Archived',['false','true']]]
+};
+let orig=null,data=null,sha=null,dirty=false,edit=null,loaded=null;
+const say=m=>$('#status').textContent=m;
+const list=s=>s.split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+KEYS.forEach(k=>$('#'+k).value=localStorage.getItem('cr_'+k)||(k==='branch'?'main':''));
+const cfg=()=>Object.fromEntries(KEYS.map(k=>[k,$('#'+k).value.trim()]));
+
+async function api(c,method='GET',body){
+  let url=`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/data.json`;
+  if(method==='GET')url+='?ref='+encodeURIComponent(c.branch);
+  const r=await fetch(url,{method,cache:'no-store',headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){
+    const hint={401:'Token is wrong or expired.',403:'Token needs Contents: Read and write on this repo.',404:'Check username, repo, branch, data.json and token access.',409:'data.json changed on GitHub. Copy your edits from Raw JSON, then reload.',422:'GitHub rejected the commit. Reload and try again.'}[r.status]||'';
+    throw Error(`${r.status} ${j.message||''}. ${hint}`);
+  }
+  return j;
+}
+async function load(){
+  if(dirty&&!confirm('Discard unpublished changes?'))return;
+  const c=cfg();if(Object.values(c).some(v=>!v))return say('Fill in all four fields.');
+  say('Loading…');$('#publish').disabled=true;data=null;edit=null;$('#editor').hidden=true;render();
+  try{
+    const j=await api(c);
+    const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),x=>x.charCodeAt(0))));
+    if(!Array.isArray(d.decks)||!Array.isArray(d.news))throw Error('data.json needs "decks" and "news" arrays.');
+    data=d;orig=structuredClone(d);sha=j.sha;loaded=c;dirty=false;$('#publish').disabled=false;$('#settings').hidden=true;say('Loaded.');
+  }catch(e){say(e.message)}
+  render();
+}
+function diff(){
+  const out=[];
+  for(const t in F){
+    const old=new Map(orig[t].map(x=>[x.id,JSON.stringify(x)]));
+    for(const x of data[t]){const n=x.name||x.title;
+      if(!old.has(x.id))out.push('Added: '+n);else if(old.get(x.id)!==JSON.stringify(x))out.push('Edited: '+n);old.delete(x.id)}
+    old.forEach(v=>{const x=JSON.parse(v);out.push('Removed: '+(x.name||x.title))});
+  }
+  return out.join('\n')||'Order change only, or no changes';
+}
+async function publish(){
+  if(!confirm('Publish to '+loaded.branch+'?\n\n'+diff()))return say('Nothing sent.');
+  const b=$('#publish');b.disabled=true;say('Publishing…');
+  const text=JSON.stringify(data,null,2);
+  let bin='';new TextEncoder().encode(text+'\n').forEach(x=>bin+=String.fromCharCode(x));
+  try{
+    const j=await api(loaded,'PUT',{message:'Update content from admin',content:btoa(bin),sha,branch:loaded.branch});
+    sha=j.content.sha;orig=JSON.parse(text);
+    dirty=JSON.stringify(data,null,2)!==text;
+    say('Published. GitHub Pages usually updates within a few minutes.');
+  }catch(e){say(e.message)}
+  b.disabled=false;
+}
+function render(){
+  for(const type in F){
+    const ul=$('#'+type);ul.replaceChildren();
+    data?.[type].forEach((item,i)=>{
+      const li=document.createElement('li');li.innerHTML=`<label class="inline"><input type="checkbox" data-pick="${type}" value="${i}"></label>`;li.firstChild.append(item.name||item.title);
+      const s=document.createElement('span');
+      s.innerHTML=`<button data-up="${type}" data-i="${i}">Up</button><button data-clone="${type}" data-i="${i}">Clone</button><button data-edit="${type}" data-i="${i}">Edit</button><button data-del="${type}" data-i="${i}">Delete</button>`;
+      li.append(s);ul.append(li);
+    });
+  }
+  $('#json').textContent=data?JSON.stringify(data,null,2):'';
+}
+function open(type,i){
+  if(!data)return say('Load data first.');
+  edit={type,item:i==null?null:data[type][i]};
+  const form=$('#editor');form.replaceChildren();form.hidden=false;
+  for(const [key,label,kind] of F[type]){
+    if(kind==='modes'){form.insertAdjacentHTML('beforeend',`<div>${label}<br>${MODES.map(m=>`<label class="inline"><input type="checkbox" name="mode" value="${m}" ${edit.item?.mode?.includes(m)?'checked':''}>${m}</label>`).join('')}</div>`);continue}
+    if(kind==='cards'){
+      form.insertAdjacentHTML('beforeend',`<div>${label}${[...Array(8).keys()].map(n=>`<div class="card"><input name="card${n}" placeholder="Card ${n+1}" aria-label="Card ${n+1}"><label><input type="checkbox" name="evo${n}">Evo</label></div>`).join('')}</div>`);
+      edit.item?.cards.forEach((c,n)=>{form.elements['card'+n].value=c;form.elements['evo'+n].checked=!!edit.item.evolutions?.includes(c)});continue}
+    const l=document.createElement('label');l.textContent=label;
+    const el=document.createElement(Array.isArray(kind)?'select':kind==='area'?'textarea':'input');
+    el.name=key;
+    if(Array.isArray(kind))kind.forEach(o=>el.add(new Option(o)));
+    if(kind==='date'||kind==='number')el.type=kind;if(kind==='number')el.step='0.1';
+    let v=edit.item?.[key]??(kind==='date'?new Date().toLocaleDateString('en-CA'):'');
+    if(Array.isArray(v))v=v.join(', ');
+    if(v!==''||!Array.isArray(kind))el.value=v;
+    l.append(el);form.append(l);
+  }
+  form.insertAdjacentHTML('beforeend','<button class="main">Save item</button><button type="button" id="cancel">Cancel</button>');
+  form.scrollIntoView();
+}
+$('#editor').onsubmit=e=>{
+  e.preventDefault();
+  const o=Object.fromEntries(new FormData(e.target));
+  for(const k in o)o[k]=o[k].trim();
+  if(edit.type==='decks'){
+    const n=[...Array(8).keys()];
+    o.mode=new FormData(e.target).getAll('mode');
+    o.cards=n.map(i=>o['card'+i]||'');o.evolutions=o.cards.filter((c,i)=>o['evo'+i]);
+    n.forEach(i=>{delete o['card'+i];delete o['evo'+i]});
+    o.avgElixir=Number(o.avgElixir);
+    if(!o.name||!o.mode.length||o.cards.includes('')||new Set(o.cards).size!==8||!(o.avgElixir>0))return say('Need a name, a mode, 8 different cards and avg elixir.');
+    if(!o.notes)return say('Write a note.');
+    if(o.copyDeckUrl&&!/^clashroyale:\/\/copyDeck\?deck=\d+(;\d+){7}(&.*)?$/.test(o.copyDeckUrl))return say('Copy link needs 8 card IDs.');
+  }else if(o.imageUrl&&!/^https:\/\/\S+$/.test(o.imageUrl))return say('Image URL must start with https://');
+  else if(!o.title||!o.date||!o.body)return say('News needs a title, date and body.');
+  if(edit.type==='news')o.archived=o.archived==='true';
+  const items=data[edit.type];
+  if(edit.item)Object.assign(edit.item,o);else items.unshift({id:Date.now().toString(36),...o});
+  dirty=true;e.target.hidden=true;render();say('Saved here. Hit Publish to push it.');
+};
+document.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+  if(b.id==='save'){KEYS.forEach(k=>localStorage.setItem('cr_'+k,cfg()[k]));load()}
+  if(b.id==='clear'){KEYS.forEach(k=>{localStorage.removeItem('cr_'+k);$('#'+k).value=''});$('#publish').disabled=true;say('Saved details cleared.')}
+  if(b.id==='toggle')$('#settings').hidden=!$('#settings').hidden;
+  if(b.id==='load')load();
+  if(b.id==='publish')publish();
+  if(b.id==='cancel')$('#editor').hidden=true;
+  if(s.new)open(s.new);
+  if(s.up&&+s.i){const a=data[s.up],i=+s.i;[a[i-1],a[i]]=[a[i],a[i-1]];dirty=true;$('#editor').hidden=true;render()}
+  if(s.clone){const c=structuredClone(data[s.clone][s.i]);c.id=Date.now().toString(36);c[c.name?'name':'title']+=' (copy)';data[s.clone].splice(+s.i+1,0,c);dirty=true;$('#editor').hidden=true;render()}
+  if(b.id==='bulk'){const picked=[...document.querySelectorAll('[data-pick]:checked')];if(picked.length&&confirm(`Delete ${picked.length} items?`)){picked.reverse().forEach(x=>data[x.dataset.pick].splice(+x.value,1));dirty=true;$('#editor').hidden=true;render()}}
+  if(s.edit)open(s.edit,+s.i);
+  if(s.del&&confirm('Delete this item?')){data[s.del].splice(+s.i,1);dirty=true;edit=null;$('#editor').hidden=true;render();say('Deleted here. Publish to go live.')}
+};
+$('#find').oninput=e=>document.querySelectorAll('li').forEach(li=>li.style.display=li.textContent.toLowerCase().includes(e.target.value.toLowerCase())?'':'none');
+onbeforeunload=e=>{if(dirty)e.preventDefault()};
+if(cfg().token)load();
+</script></body></html>
